@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sinani - Menu</title>
+
+  <!-- Lidhja e Manifestit për tu bërë aplikacion -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#e63946">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Aplikacioni gati për punë!'))
+          .catch(err => console.log('Gabim me SW:', err));
+      });
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       🔴 STILET KRYESORE (DARK THEME)
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #0b0c10;
+      color: #ffffff;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 🍔 MENUA ANËSORE (SIDEBAR) */
+    .sidebar {
+      width: 260px;
+      background-color: #12131c;
+      padding: 20px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      border-right: 1px solid #23242a;
+      overflow-y: auto;
+    }
+
+    .logo-area {
+      font-size: 22px;
+      font-weight: 800;
+      color: #e63946;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 25px;
+      padding-left: 10px;
+    }
+    
+    .logo-area span {
+      display: block;
+      font-size: 11px;
+      color: #8e92a2;
+      font-weight: 400;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      color: #a4a6b3;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .side-item:hover {
+      background-color: #1c1d26;
+      color: #fff;
+    }
+
+    .side-item.active {
+      background-color: #e63946;
+      color: white;
+    }
+
+    /* 💻 ZONA KRYESORE E PËRMBAJTJES */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background-color: #0f1016;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 25px;
+      padding: 15px 30px;
+      background-color: #12131c;
+      font-size: 14px;
+      color: #a4a6b3;
+    }
+
+    .top-cart-btn {
+      background-color: #e63946;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .banner-container {
+      padding: 0 30px;
+      margin-top: 15px;
+    }
+
+    .main-banner {
+      width: 100%;
+      height: 220px;
+      border-radius: 16px;
+      object-fit: cover;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .products-section {
+      padding: 30px;
+    }
+
+    .category-title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .category-subtitle {
+      color: #717483;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 15px;
+      margin-bottom: 100px;
+    }
+
+    .product-card {
+      background-color: #161722;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #20222e;
+    }
+
+    .product-details {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .product-img-placeholder {
+      width: 65px;
+      height: 65px;
+      background-color: #252736;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .product-info b {
+      display: block;
+      font-size: 15px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .product-info small {
+      font-size: 13px;
+      color: #a4a6b3;
+      font-weight: 600;
+    }
+
+    .add-btn {
+      background-color: #e63946;
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 🛒 FLOATING BOTTOM BAR */
+    .bottom-cart-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 30px;
+      left: 290px;
+      background-color: #12131c;
+      border: 1px solid #23242a;
+      border-radius: 16px;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -5px 25px rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+
+    .cart-summary {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .cart-icon-wrapper {
+      font-size: 24px;
+    }
+
+    .cart-text-info b {
+      display: block;
+      font-size: 14px;
+      color: #a4a6b3;
+    }
+
+    .cart-text-info span {
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .checkout-btn {
+      background-color: #e63946;
+      color: white;
+      border: none;
+      padding: 12px 35px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .checkout-btn:disabled {
+      background-color: #444;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🍔 SIDEBAR -->
+  <div class="sidebar" id="sidebar-menu">
+    <div class="logo-area">Sinani<span>RESTORANT</span></div>
+  </div>
+
+  <!-- 💻 MAIN CONTENT -->
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="top-info-item" style="margin-right: auto; padding-left: 10px; color: #e63946; font-weight: bold; font-size: 16px;">Restorant Sinani</div>
+      <div class="top-cart-btn">🛒 <span id="top-count">0</span> • <span id="top-total">0 L</span></div>
+    </div>
+
+    <div class="banner-container">
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80" alt="Food Banner" class="main-banner">
+    </div>
+
+    <div class="products-section">
+      <h1 class="category-title" id="current-cat-title">Ushqimet</h1>
+      <p class="category-subtitle">Zgjedhje të shijshme nga kuzhina jonë</p>
+      <div id="menu-grid" class="products-grid"></div>
+    </div>
+  </div>
+
+  <!-- 🛒 BAR-I I SHPORTËS -->
+  <div class="bottom-cart-bar">
+    <div class="cart-summary">
+      <div class="cart-icon-wrapper">🛒</div>
+      <div class="cart-text-info">
+        <b id="cart-count-text">0 produkte në shportë</b>
+        <span id="cart-total-text">0 L</span>
+      </div>
+    </div>
+    <button class="checkout-btn" id="submit-order-btn" onclick="dergoPorosine()">Dërgo Porosinë</button>
+  </div>
+
+
+<script>
+// ==========================================================================
+// 🟢 MENUJA E PLOTË (USHQIMET TUAJA)
+// ==========================================================================
+const menu = [
+  {cat:"🍳 Mëngjesi", name:"Omletë me Perime", price:200, icon:"🍳"},
+  {cat:"🍳 Mëngjesi", name:"Kos", price:120, icon:"🥛"},
+  {cat:"🍳 Mëngjesi", name:"Mëngjesi Komplet", price:400, icon:"🍳"},
+
+  {cat:"🥗 Shoqëruese", name:"Bukë Misri", price:250, icon:"🍞"},
+  {cat:"🥗 Shoqëruese", name:"Djathë Kaçkavall", price:170, icon:"🧀"},
+  {cat:"🥗 Shoqëruese", name:"Djathë i Bardhë", price:100, icon:"🧀"},
+  {cat:"🥗 Shoqëruese", name:"Salcë Kosi", price:150, icon:"🥣"},
+  {cat:"🥗 Shoqëruese", name:"Xaxiq", price:150, icon:"🥣"},
+  {cat:"🥗 Shoqëruese", name:"Qofte", price:40, icon:"🧆"},
+  {cat:"🥗 Shoqëruese", name:"Qofte me Pana", price:500, icon:"🧆"},
+  {cat:"🥗 Shoqëruese", name:"Bruschetta", price:350, icon:"🥖"},
+  {cat:"🥗 Shoqëruese", name:"Pure Patate", price:200, icon:"🥔"},
+  {cat:"🥗 Shoqëruese", name:"Speca të Mbushur", price:300, icon:"𫑑"},
+  {cat:"🥗 Shoqëruese", name:"Sarma Shpie", price:300, icon:"🥬"},
+  {cat:"🥗 Shoqëruese", name:"Pispili Spinaq / Presh", price:300, icon:"🥧"},
+  {cat:"🥗 Shoqëruese", name:"Byrek me Qumësht", price:200, icon:"🥧"},
+     
+  {cat:"🥗 Sallatat", name:"Sallatë Greke", price:250, icon:"🥗"},
+  {cat:"🥗 Sallatat", name:"Sallatë Mikse", price:250, icon:"🥗"},
+  {cat:"🥗 Sallatat", name:"Sallatë Lakër & Karotë", price:200, icon:"🥗"},
+  {cat:"🥗 Sallatat", name:"Sallatë Çesar", price:350, icon:"🥗"},
+  {cat:"🥗 Sallatat", name:"Sallatë Ton Peshku", price:350, icon:"🥗"},
+  {cat:"🥗 Sallatat", name:"Patate e Vogël", price:250, icon:"🍟"},
+  {cat:"🥗 Sallatat", name:"Patate e Madhe", price:300, icon:"🍟"},
+  {cat:"🥗 Sallatat", name:"Perime Zgare", price:250, icon:"🥦"},
+  {cat:"🥗 Sallatat", name:"Perime të Ziera", price:300, icon:"🥦"},
+
+  {cat:"🍲 Suprat", name:"Supë Pule", price:170, icon:"🍲"},
+  {cat:"🍲 Suprat", name:"Supë Perime", price:170, icon:"🍲"},
+  {cat:"🍲 Suprat", name:"Fasule", price:150, icon:"🥣"},
+  {cat:"🍲 Suprat", name:"Tasqebap", price:250, icon:"🍲"},
+  {cat:"🍲 Suprat", name:"Tavë Dheu", price:280, icon:"🥘"},
+  {cat:"🍲 Suprat", name:"Paçe Koke", price:220, icon:"🥣"},
+
+  {cat:"🍝 Pasta", name:"Spaghetti me Djathë", price:150, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Spaghetti me Gjalpë", price:170, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Spaghetti Pana & Proshutë", price:250, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Spaghetti Bolognese", price:250, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Spaghetti Pesto", price:250, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Spaghetti Ton Peshku", price:270, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Spaghetti Pana & Kërpudhë", price:250, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Linguini Fruta Deti", price:500, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Linguini Pana & Proshutë", price:300, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Linguini 4 Djathrat", price:500, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Penne Proshutë", price:250, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Penne Pana & Fileto", price:400, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Penne Bolognese", price:250, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Penne 4 Djathrat", price:400, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Penne Panna me Tartuf", price:500, icon:"🍝"},
+  {cat:"🍝 Pasta", name:"Penne me Wudy", price:350, icon:"🍝"},
+
+  {cat:"🍚 Pilaf & Risotto", name:"Pilaf", price:70, icon:"🍚"},
+  {cat:"🍚 Pilaf & Risotto", name:"Dopio Pilaf", price:140, icon:"🍚"},
+  {cat:"🍚 Pilaf & Risotto", name:"Pilaf Pana & Kërpudhë", price:130, icon:"🍚"},
+  {cat:"🍚 Pilaf & Risotto", name:"Pilaf & Fileto", price:240, icon:"🍚"},
+  {cat:"🍚 Pilaf & Risotto", name:"Pilaf & Bërxollë", price:570, icon:"🍚"},
+  {cat:"🍚 Pilaf & Risotto", name:"Perime Zgare me Byftek", price:850, icon:"🥩"},
+  {cat:"🍚 Pilaf & Risotto", name:"Pure Patate me Byftek", price:800, icon:"🥩"},
+  {cat:"🍚 Pilaf & Risotto", name:"Pure me Fileto Pule", price:400, icon:"🐔"},
+  {cat:"🍚 Pilaf & Risotto", name:"Risotto me Tartuf", price:400, icon:"🍛"},
+  {cat:"🍚 Pilaf & Risotto", name:"Risotto 4 Djathrat", price:400, icon:"🍛"},
+  {cat:"🍚 Pilaf & Risotto", name:"Risotto me Perime", price:300, icon:"🍛"},
+  {cat:"🍚 Pilaf & Risotto", name:"Risotto me Fruta Deti", price:500, icon:"🍛"},
+  {cat:"🍚 Pilaf & Risotto", name:"Risotto Pana & Fileto Kërpudhë", price:400, icon:"🍛"},
+
+  {cat:"🐔 Pulë Fshati", name:"Pulë Fshati me Jufka (4 persona)", price:3500, icon:"🐔"},
+  {cat:"🐔 Pulë Fshati", name:"Pulë Fshati me Pilaf (4 persona)", price:3500, icon:"🐔"},
+  {cat:"🐔 Pulë Fshati", name:"Pulë Fshati me Qull (5 persona)", price:3500, icon:"🐔"},
+
+  {cat:"🥩 Mishrat", name:"Fileto Pule (150gr)", price:160, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Fileto Pana & Kërpudhë", price:280, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Fileto & Patate", price:330, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Fileto Pana & Kërpudhë & Patate", price:380, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Berxollë (180gr)", price:500, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Byftek (200gr)", price:600, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Byftek (300gr)", price:800, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Berxollë me Patate", price:600, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Mish Viçi 0.5 kg", price:1100, icon:"🍖"},
+  {cat:"🥩 Mishrat", name:"Mish Viçi 1 kg", price:2200, icon:"🍖"},
+  {cat:"🥩 Mishrat", name:"Mish Qingji 0.5 kg", price:1250, icon:"🍖"},
+  {cat:"🥩 Mishrat", name:"Mish Qingji 1 kg", price:2500, icon:"🍖"},
+  {cat:"🥩 Mishrat", name:"Të Brendshme Qingji", price:900, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Krahë Pule", price:600, icon:"🐔"},
+  {cat:"🥩 Mishrat", name:"Mish Mix (2 Persona)", price:2500, icon:"🍱"},
+  {cat:"🥩 Mishrat", name:"Mish Mix (4 Persona)", price:5000, icon:"🍱"},
+  {cat:"🥩 Mishrat", name:"Eskallop Pule, Pana & Tartuf", price:500, icon:"🥩"},
+  {cat:"🥩 Mishrat", name:"Kofsh Pule me Patate Furre", price:350, icon:"🍗"},
+  {cat:"🥩 Mishrat", name:"Kofsh Pule Pilaf", price:300, icon:"🍗"},
+  {cat:"🥩 Mishrat", name:"Kofsh Pule", price:230, icon:"🍗"},
+
+  {cat:"🍽️ Garniturat", name:"Garniturë me Qofte", price:600, icon:"🍽️"},
+  {cat:"🍽️ Garniturat", name:"Garniturë me Fileto", price:750, icon:"🍽️"},
+  {cat:"🍽️ Garniturat", name:"Garniturë me Bërxollë ose Mish Viçi (400gr)", price:1350, icon:"🍽️"},
+  {cat:"🍽️ Garniturat", name:"Garniturë me Byftek (400gr)", price:1500, icon:"🍽️"},
+  {cat:"🍽️ Garniturat", name:"Garniturë me Mish Qingji (400gr)", price:1600, icon:"🍽️"},
+
+  {cat:"🍕 Pizza", name:"Margherita (Normale)", price:300, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Margherita (Familjare)", price:500, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Ton Peshku (Normale)", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Ton Peshku (Familjare)", price:700, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Pikante", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Pollo", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Calabrese", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Proshutë", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Proshutë – Sallam", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Kërpudhë", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Kapricoze", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"4 Stinët", price:450, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"4 Djathrat", price:450, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Vegjetariane", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Mix", price:450, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Pizza Fiorentina", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Pizza Proshutë – Kërpudhë", price:400, icon:"🍕"},
+  {cat:"🍕 Pizza", name:"Pizza Orientale", price:400, icon:"🍕"}
+];
+
+let order = [];
+let kategoriaAktuale = "🥗 Shoqëruese";
+
+function krijoSidebar() {
+  const kategorite = [...new Set(menu.map(item => item.cat))];
+  let sidebarHtml = `<div class="logo-area">Sinani<span>RESTORANT</span></div>`;
+
+  kategorite.forEach(cat => {
+    const isActive = cat === kategoriaAktuale ? "active" : "";
+    sidebarHtml += `
+      <div class="side-item ${isActive}" onclick="ndryshoKategori('${cat}', this)">
+        ${cat}
+      </div>
+    `;
+  });
+  document.getElementById("sidebar-menu").innerHTML = sidebarHtml;
+}
+
+function ndryshoKategori(kategoria, element) {
+  kategoriaAktuale = kategoria;
+  document.querySelectorAll('.side-item').forEach(el => el.classList.remove('active'));
+  element.classList.add('active');
+  document.getElementById("current-cat-title").innerText = kategoria.replace(/[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDC00-\uDFFF]/g, '').trim();
+  renderMenu();
+}
+
+function renderMenu(){
+  let html = "";
+  const produktetEFilstruara = menu.filter(item => item.cat === kategoriaAktuale);
+
+  produktetEFilstruara.forEach(item => {
+    html += `
+      <div class="product-card">
+        <div class="product-details">
+          <div class="product-img-placeholder">${item.icon}</div>
+          <div class="product-info">
+            <b>${item.name}</b>
+            <small>${item.price} L</small>
+          </div>
+        </div>
+        <button class="add-btn" onclick="add('${item.name.replace(/'/g, "\\'")}', ${item.price})">+</button>
+      </div>
+    `;
+  });
+  document.getElementById("menu-grid").innerHTML = html;
+}
+
+function add(name, price){
+  order.push({name: name, price: price});
+  updateCartUI();
+}
+
+function updateCartUI(){
+  let total = 0;
+  order.forEach(item => total += item.price);
+
+  document.getElementById("top-count").innerText = order.length;
+  document.getElementById("top-total").innerText = total + " L";
+  document.getElementById("cart-count-text").innerText = `${order.length} produkte në shportë`;
+  document.getElementById("cart-total-text").innerText = `${total} L`;
+}
+
+krijoSidebar();
+renderMenu();
+</script>
+
+
+<!-- ==========================================================================
+     🔥 LIDHJA ME FIREBASE
+     ========================================================================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBWpXAPiX-ziCVgWLft50ybAL9MTVzOf4A",
+    authDomain: "sinani-delivery.firebaseapp.com",
+    projectId: "sinani-delivery",
+    storageBucket: "sinani-delivery.firebasestorage.app",
+    messagingSenderId: "510741115806",
+    appId: "1:510741115806:web:93d311dcdcfe5a837f1c8f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  async function dergoPorosine() {
+    if (order.length === 0) {
+      alert("Shporta është bosh! Shto produkte përpara se të dërgosh porosinë.");
+      return;
+    }
+
+    const button = document.getElementById("submit-order-btn");
+    button.disabled = true;
+    button.innerText = "Duke u dërguar...";
+
+    try {
+      let totali = 0;
+      order.forEach(item => totali += item.price);
+
+      const porosiaReale = {
+        data: new Date().toISOString(),
+        produktet: order,
+        totali: totali,
+        statusi: "E re"
+      };
+
+      const docRef = await addDoc(collection(db, "porosite"), porosiaReale);
+      
+      alert("Porosia u dërgua me sukses! ID e porosisë: " + docRef.id);
+      
+      order = [];
+      updateCartUI();
+
+    } catch (error) {
+      console.error("Gabim gjatë dërgimit:", error);
+      alert("Ndodhi një gabim! Sigurohu që ke aktivizuar 'Firestore Database' te paneli i Firebase.");
+    } finally {
+      button.disabled = false;
+      button.innerText = "Dërgo Porosinë";
+    }
+  }
+
+  window.dergoPorosine = dergoPorosine;
+</script>
+
+</body>
+</html>
